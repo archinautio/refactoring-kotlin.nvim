@@ -1,7 +1,4 @@
-; Kotlin comments for refactoring.nvim (not bundled upstream).
-; Used by the debug prints and their cleanup to find the marker comments around
-; each generated print.
-
+; `// a`, `/* a */`
 [
   (line_comment)
   (multiline_comment)

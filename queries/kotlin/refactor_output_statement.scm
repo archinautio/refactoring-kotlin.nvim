@@ -1,25 +1,5 @@
-; Kotlin statements for refactoring.nvim (not bundled upstream).
-; Used by extract variable: the new `val` is inserted above the statement that
-; contains the extracted expression. Also used by the debug prints, which go
-; above or below the statement that contains the cursor.
-; - `@output_statement.inside` is the body of a statement that has one. When
-;   the cursor is in the statement's header (a loop variable, a parameter, an
-;   `if` condition), the debug prints go into the body instead of around the
-;   whole statement, where the variable may be out of scope.
-; - Statements with a body are only matched by their own pattern below: if the
-;   generic pattern also matched them (without `inside`), the debug prints could
-;   pick that match and ignore the body. So the generic pattern lists the other
-;   types `statements` can contain (from tree-sitter-kotlin's `node-types.json`):
-;   `#not-kind-eq?` would be shorter, but it's an nvim-treesitter predicate, not
-;   a Neovim one.
-; - `inside_only` marks nodes that aren't statements (top-level and member
-;   functions, lambdas): only their body is used, extract variable never inserts
-;   above them.
-; - A loop's label (`outer@ for …`) isn't part of the loop's node, but the node
-;   before it. The label is matched instead of the loop, so that extract variable
-;   inserts above the label, not between it and the loop. The loop is still
-;   matched for its body, as `inside_only`.
-
+; `val a = 1`, `a = 1`, `f(a)`, `return a`
+; All types but those with a body below: `#not-kind-eq?` isn't in Neovim.
 (statements
   [
     (additive_expression)
@@ -72,10 +52,7 @@
     (when_expression)
   ] @output_statement)
 
-; Loops without a label: the first statement, or after anything but a label.
-; The label is told by its text (`name@`; a comment can end in `@` too) because
-; a list of the other types before the `.` anchor makes tree-sitter skip some
-; matches (a loop right after another loop).
+; `for (a in xs) { ... }`, `while (a) { ... }`, `do { ... } while (a)`
 (statements
   .
   [
@@ -90,6 +67,9 @@
         (statements)? @output_statement.inside)?)
   ] @output_statement)
 
+; `f()`
+; `for (a in xs) { ... }`
+; The label is told by its text: a type list before `.` skips a loop after a loop.
 ((statements
   (_) @_previous
   .
@@ -106,8 +86,8 @@
   ] @output_statement)
   (#not-lua-match? @_previous "^[^/].*@$"))
 
-; A loop's label, with the loop's body: a debug print with the cursor on the
-; label goes into the body or above the label.
+; `outer@ for (a in xs) { ... }`
+; The label isn't in the loop's node: insert above the label, not after it.
 (statements
   (label) @output_statement
   .
@@ -123,7 +103,8 @@
         (statements)? @output_statement.inside)?)
   ])
 
-; A labelled loop
+; `outer@ for (a in xs) { ... }`
+; `inside_only`: only the loop's body is used.
 ((statements
   (label)
   .
@@ -140,25 +121,28 @@
   ] @output_statement)
   (#set! inside_only))
 
-; Only in statement position: `val m = if (a) { 1 } else { 2 }` isn't a statement.
+; `if (a) { ... }`
 (statements
   (if_expression
     consequence: (control_structure_body
       (statements)? @output_statement.inside)?) @output_statement)
 
-; Local functions
+; `fun f() { fun g() { ... } }`
 (statements
   (function_declaration
     (function_body
       (statements)? @output_statement.inside)?) @output_statement)
 
-; Top-level and member functions
+; `fun f() { ... }`, `class A { fun f() { ... } }`
+; `inside_only`: not a statement, only its body is used.
 ((function_declaration
   (function_body
     (statements) @output_statement.inside)) @output_statement
   (#not-has-parent? @output_statement statements)
   (#set! inside_only))
 
+; `{ a -> ... }`
+; `inside_only`: not a statement, only its body is used.
 (lambda_literal
   (statements) @output_statement.inside
   (#set! inside_only)) @output_statement

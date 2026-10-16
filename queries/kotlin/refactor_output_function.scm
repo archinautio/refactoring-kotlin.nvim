@@ -1,8 +1,5 @@
-; Kotlin insertion points for extracted functions, for refactoring.nvim (not bundled upstream).
-; Used by extract function: the new function is inserted above the function it
-; comes from (and above that function's leading comments), at top level or inside
-; the class body.
-
+; `// a`
+; `fun f() { ... }`
 (source_file
   _*
   [
@@ -12,6 +9,7 @@
   .
   (function_declaration) @output_function)
 
+; `class A { /* a */ fun f() { ... } }`
 (class_body
   _*
   [
