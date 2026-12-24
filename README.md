@@ -2,10 +2,10 @@
 
 Kotlin support for [refactoring.nvim](https://github.com/ThePrimeagen/refactoring.nvim),
 which doesn't support Kotlin itself. [kotlin-lsp](https://github.com/Kotlin/kotlin-lsp)
-only supports rename, so this fills the gap:
+already supports rename, extract variable, and inline local variable; this fills
+the remaining gaps:
 
-- **Extract function** and **extract variable**.
-- **Inline variable**.
+- **Extract function**.
 - **Inline function**, IDE-style: arguments are substituted into the body where
   that keeps the behaviour. It handles named and default arguments, calls nested
   in expressions, method calls (`obj.f()`, `this`, members), extension functions
@@ -23,8 +23,8 @@ only supports rename, so this fills the gap:
 - Neovim 0.12.5+ and refactoring.nvim (plus [async.nvim](https://github.com/lewis6991/async.nvim)
   on Neovim 0.12).
 - The Kotlin Tree-sitter parser (e.g. `:TSInstall kotlin` with nvim-treesitter).
-- For inline variable and inline function: kotlin-lsp, configured and attached
-  to Kotlin buffers (it provides the definitions and references).
+- For inline function: kotlin-lsp, configured and attached to Kotlin buffers
+  (it provides the definitions and references).
 
 ## Installation
 
@@ -44,8 +44,6 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
   keys = {
     -- Operators: `<leader>re` + a motion, or on a visual selection.
     { "<leader>re", function() return require("refactoring").extract_func() end, mode = { "n", "x" }, expr = true, desc = "Extract function" },
-    { "<leader>rv", function() return require("refactoring").extract_var() end, mode = { "n", "x" }, expr = true, desc = "Extract variable" },
-    { "<leader>ri", function() return require("refactoring").inline_var() end, mode = { "n", "x" }, expr = true, desc = "Inline variable" },
     { "<leader>rI", function() return require("refactoring").inline_func() end, mode = { "n", "x" }, expr = true, desc = "Inline function" },
   },
 }

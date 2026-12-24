@@ -109,14 +109,6 @@ local function assignment(opts)
     :join "\n"
 end
 
-local function group_expression(opts)
-  return ("(%s)"):format(opts.expression)
-end
-
-local function variable_declaration(opts)
-  return ("val %s = %s"):format(opts.name, opts.value)
-end
-
 -- Text inside a Kotlin string literal: `"` and `\` are escaped, and `$` too so
 -- that it isn't read as a template.
 local function string_content(text)
@@ -152,12 +144,6 @@ M.code_generation = {
     function_declaration = { kotlin = function_declaration },
     function_call = { kotlin = function_call },
     return_statement = { kotlin = return_statement },
-  },
-  extract_var = {
-    variable_declaration = { kotlin = variable_declaration },
-  },
-  inline_var = {
-    group_expression = { kotlin = group_expression },
   },
   inline_func = {
     assignment = { kotlin = assignment },
