@@ -91,6 +91,15 @@ function M.setup(opts)
       return apply_text_edits(text_edits_by_buf)
     end
 
+    -- Upstream builds cross-file call ranges with `in_buf` instead of `out_buf`.
+    -- Neovim 0.13's `vim.range.__lt` and `to_extmark` read `range.buf`'s lines,
+    -- which throws "index out of range" when `in_buf` is shorter than `out_buf`.
+    for buf, text_edits in pairs(text_edits_by_buf) do
+      for _, text_edit in ipairs(text_edits) do
+        text_edit.range.buf = buf
+      end
+    end
+
     -- Kotlin: how to inline each call, worked out before any edit (one of them
     -- deletes the function). `false` for the calls that can't be inlined.
     local plans, reasons = require("refactoring-kotlin.kotlin").plan(text_edits_by_buf)
